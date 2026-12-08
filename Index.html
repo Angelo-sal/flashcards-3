@@ -1,0 +1,2525 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="VoxCards">
+  <title>VoxCards — Flashcard, Gerarchia, Tag & Pronuncia</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M160 192h192v32H160zm0 64h128v32H160zm192 32l64-48v96z' fill='%2338bdf8'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --primary-light: #e0f2fe;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --warning: #d97706;
+      --warning-light: #fef3c7;
+      --success: #059669;
+      --success-light: #d1fae5;
+      --border: #e2e8f0;
+      --shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+      --radius: 16px;
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --surface: #1e293b;
+        --surface-alt: #0f172a;
+        --text: #f8fafc;
+        --text-muted: #94a3b8;
+        --primary: #38bdf8;
+        --primary-hover: #7dd3fc;
+        --primary-light: rgba(56, 189, 248, 0.15);
+        --danger: #f87171;
+        --danger-light: rgba(248, 113, 113, 0.15);
+        --warning: #fbbf24;
+        --warning-light: rgba(251, 191, 36, 0.15);
+        --success: #34d399;
+        --success-light: rgba(52, 211, 153, 0.15);
+        --border: #334155;
+        --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(84px + var(--safe-bottom));
+    }
+
+    .container {
+      width: 100%;
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      flex: 1;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 25;
+    }
+
+    .header-inner {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1.12rem;
+      letter-spacing: -0.02em;
+    }
+
+    .badge-offline {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Buttons & Controls */
+    button, .btn {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, background-color 0.15s ease, opacity 0.15s ease;
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .btn-primary { color: #0f172a; }
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    .btn-icon {
+      padding: 8px;
+      border-radius: 10px;
+    }
+
+    .btn-speed {
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .btn-speed.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* Filters Section */
+    .filters-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 540px) {
+      .filters-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    input[type="text"], textarea, select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus, textarea:focus, select:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    /* Multi-Select Dropdown Component */
+    .ms-field {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ms-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .ms-clear-link {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .ms-trigger {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 11px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .ms-trigger.has-selection {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .ms-trigger-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .ms-caret {
+      font-size: 0.72rem;
+      opacity: 0.75;
+      flex-shrink: 0;
+    }
+
+    .ms-popover {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+      z-index: 40;
+      display: none;
+      flex-direction: column;
+      max-height: 280px;
+      overflow: hidden;
+    }
+
+    .ms-popover.open {
+      display: flex;
+    }
+
+    .ms-popover-header {
+      padding: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--surface);
+    }
+
+    .ms-search {
+      padding: 7px 10px !important;
+      font-size: 0.84rem !important;
+      border-radius: 9px !important;
+    }
+
+    .ms-popover-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .ms-mini-action {
+      padding: 4px 8px;
+      font-size: 0.74rem;
+      border-radius: 8px;
+      flex: 1;
+    }
+
+    .ms-options {
+      overflow-y: auto;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .ms-option {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .ms-option:hover {
+      background: var(--surface-alt);
+    }
+
+    .ms-option.selected {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .ms-opt-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .ms-box {
+      width: 17px;
+      height: 17px;
+      border-radius: 5px;
+      border: 1.5px solid var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      flex-shrink: 0;
+    }
+
+    .ms-option.selected .ms-box {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .ms-option.selected .ms-box { color: #0f172a; }
+    }
+
+    .ms-opt-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ms-opt-count {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .ms-empty {
+      padding: 14px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Active Selected Chips Strip */
+    .active-filters-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .active-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .active-chip:hover {
+      border-color: var(--primary);
+    }
+
+    .toolbar-sub {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      padding-top: 2px;
+    }
+
+    /* Rating Badges & Pills */
+    .rating-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .rating-pill.r-1 { background: var(--danger-light); color: var(--danger); border-color: transparent; }
+    .rating-pill.r-2 { background: var(--warning-light); color: var(--warning); border-color: transparent; }
+    .rating-pill.r-3 { background: var(--primary-light); color: var(--primary); border-color: transparent; }
+    .rating-pill.r-4 { background: var(--success-light); color: var(--success); border-color: transparent; }
+
+    .rating-selector {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      width: 100%;
+    }
+
+    .rate-btn {
+      padding: 8px 6px;
+      font-size: 0.76rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .rate-btn.active[data-rate="1"] { background: var(--danger-light); color: var(--danger); border-color: var(--danger); }
+    .rate-btn.active[data-rate="2"] { background: var(--warning-light); color: var(--warning); border-color: var(--warning); }
+    .rate-btn.active[data-rate="3"] { background: var(--primary-light); color: var(--primary); border-color: var(--primary); }
+    .rate-btn.active[data-rate="4"] { background: var(--success-light); color: var(--success); border-color: var(--success); }
+
+    /* Tags */
+    .tags-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .tag-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    /* List View */
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .word-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .word-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .word-main {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .word-path {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--primary);
+      margin-bottom: 3px;
+    }
+
+    .path-sep {
+      color: var(--text-muted);
+    }
+
+    .word-term {
+      font-size: 1.08rem;
+      font-weight: 800;
+      word-wrap: break-word;
+    }
+
+    .word-trans {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .word-trans.blurred {
+      filter: blur(6px);
+      user-select: none;
+      opacity: 0.6;
+    }
+
+    .word-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-style: italic;
+      margin-top: 4px;
+    }
+
+    .word-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .play-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .play-circle.playing {
+      background: var(--primary);
+      color: #ffffff;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.5); }
+      70% { box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+
+    .word-footer-rate {
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-rate-group {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .mini-rate-btn {
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .mini-rate-btn.active[data-r="1"] { background: var(--danger-light); color: var(--danger); border-color: var(--danger); }
+    .mini-rate-btn.active[data-r="2"] { background: var(--warning-light); color: var(--warning); border-color: var(--warning); }
+    .mini-rate-btn.active[data-r="3"] { background: var(--primary-light); color: var(--primary); border-color: var(--primary); }
+    .mini-rate-btn.active[data-r="4"] { background: var(--success-light); color: var(--success); border-color: var(--success); }
+
+    /* Flashcard Mode */
+    .flashcard-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .fc-top-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .fc-scene {
+      width: 100%;
+      min-height: 310px;
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .fc-card {
+      width: 100%;
+      min-height: 310px;
+      position: relative;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .fc-card.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .fc-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .fc-face.back {
+      transform: rotateY(180deg);
+    }
+
+    .fc-hint {
+      position: absolute;
+      top: 14px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .fc-term {
+      font-size: 1.6rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .fc-translation {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .fc-notes {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      max-width: 92%;
+    }
+
+    .fc-rating-box {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .fc-nav {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 8px 16px calc(8px + var(--safe-bottom));
+      z-index: 30;
+    }
+
+    .bottom-nav-inner {
+      max-width: 740px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      flex-direction: column;
+      gap: 3px;
+      padding: 8px 4px;
+      font-size: 0.78rem;
+      background: transparent;
+      color: var(--text-muted);
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    /* Modal / Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--surface);
+      width: 100%;
+      max-width: 580px;
+      border-radius: 24px 24px 0 0;
+      padding: 20px 20px calc(20px + var(--safe-bottom));
+      max-height: 92dvh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .modal-sheet {
+        border-radius: 24px;
+        padding: 24px;
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 540px) {
+      .form-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Recorder Box */
+    .recorder-box {
+      background: var(--surface-alt);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .rec-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .rec-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--danger);
+      display: none;
+    }
+
+    .rec-dot.active {
+      display: inline-block;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0.2; }
+    }
+
+    .rec-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      background: var(--danger-light);
+      color: var(--danger);
+      display: none;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 44px 20px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .backup-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span>🎙️ VoxCards</span>
+        <span class="badge-offline" id="netStatus">Offline Ready</span>
+      </div>
+      <div class="header-actions">
+        <button class="btn-speed active" id="speedBtn" title="Velocità riproduzione">1.0x</button>
+        <button class="btn-primary" id="openAddBtn">+ Nuova</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="alert" id="globalAlert" style="margin-bottom: 12px;"></div>
+
+    <!-- FILTERS SECTION: Barra di ricerca -> Materia -> Categoria -> Sottocategoria -> Tag -> Livello di memorizzazione -->
+    <section id="filtersSection" class="filters-card">
+      <input type="text" id="searchInput" placeholder="Cerca parola, traduzione, note o tag..." autocomplete="off">
+
+      <div class="filters-grid" id="cascadeFiltersGrid">
+        <!-- Materia -->
+        <div class="ms-field" data-filter-key="subjects">
+          <div class="ms-label-row">
+            <span>Materia</span>
+            <button type="button" class="ms-clear-link hidden" data-clear="subjects">Pulisci</button>
+          </div>
+          <button type="button" class="ms-trigger" aria-expanded="false">
+            <span class="ms-trigger-text">Tutte le materie</span>
+            <span class="ms-caret">▼</span>
+          </button>
+          <div class="ms-popover">
+            <div class="ms-popover-header">
+              <input type="text" class="ms-search" placeholder="Filtra materie...">
+              <div class="ms-popover-actions">
+                <button type="button" class="ms-mini-action" data-action="select-visible">Seleziona visibili</button>
+                <button type="button" class="ms-mini-action" data-action="clear">Deseleziona</button>
+              </div>
+            </div>
+            <div class="ms-options"></div>
+          </div>
+        </div>
+
+        <!-- Categoria -->
+        <div class="ms-field" data-filter-key="categories">
+          <div class="ms-label-row">
+            <span>Categoria</span>
+            <button type="button" class="ms-clear-link hidden" data-clear="categories">Pulisci</button>
+          </div>
+          <button type="button" class="ms-trigger" aria-expanded="false">
+            <span class="ms-trigger-text">Tutte le categorie</span>
+            <span class="ms-caret">▼</span>
+          </button>
+          <div class="ms-popover">
+            <div class="ms-popover-header">
+              <input type="text" class="ms-search" placeholder="Filtra categorie...">
+              <div class="ms-popover-actions">
+                <button type="button" class="ms-mini-action" data-action="select-visible">Seleziona visibili</button>
+                <button type="button" class="ms-mini-action" data-action="clear">Deseleziona</button>
+              </div>
+            </div>
+            <div class="ms-options"></div>
+          </div>
+        </div>
+
+        <!-- Sottocategoria -->
+        <div class="ms-field" data-filter-key="subcategories">
+          <div class="ms-label-row">
+            <span>Sottocategoria</span>
+            <button type="button" class="ms-clear-link hidden" data-clear="subcategories">Pulisci</button>
+          </div>
+          <button type="button" class="ms-trigger" aria-expanded="false">
+            <span class="ms-trigger-text">Tutte le sottocategorie</span>
+            <span class="ms-caret">▼</span>
+          </button>
+          <div class="ms-popover">
+            <div class="ms-popover-header">
+              <input type="text" class="ms-search" placeholder="Filtra sottocategorie...">
+              <div class="ms-popover-actions">
+                <button type="button" class="ms-mini-action" data-action="select-visible">Seleziona visibili</button>
+                <button type="button" class="ms-mini-action" data-action="clear">Deseleziona</button>
+              </div>
+            </div>
+            <div class="ms-options"></div>
+          </div>
+        </div>
+
+        <!-- Tag -->
+        <div class="ms-field" data-filter-key="tags">
+          <div class="ms-label-row">
+            <span>Tag</span>
+            <button type="button" class="ms-clear-link hidden" data-clear="tags">Pulisci</button>
+          </div>
+          <button type="button" class="ms-trigger" aria-expanded="false">
+            <span class="ms-trigger-text">Tutti i tag</span>
+            <span class="ms-caret">▼</span>
+          </button>
+          <div class="ms-popover">
+            <div class="ms-popover-header">
+              <input type="text" class="ms-search" placeholder="Filtra tag...">
+              <div class="ms-popover-actions">
+                <button type="button" class="ms-mini-action" data-action="select-visible">Seleziona visibili</button>
+                <button type="button" class="ms-mini-action" data-action="clear">Deseleziona</button>
+              </div>
+            </div>
+            <div class="ms-options"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Livello di memorizzazione (ex memorizzazione) -->
+      <div class="ms-field" data-filter-key="ratings">
+        <div class="ms-label-row">
+          <span>Livello di memorizzazione</span>
+          <button type="button" class="ms-clear-link hidden" data-clear="ratings">Pulisci</button>
+        </div>
+        <button type="button" class="ms-trigger" aria-expanded="false">
+          <span class="ms-trigger-text">Tutti i livelli</span>
+          <span class="ms-caret">▼</span>
+        </button>
+        <div class="ms-popover">
+          <div class="ms-popover-header">
+            <div class="ms-popover-actions">
+              <button type="button" class="ms-mini-action" data-action="select-visible">Seleziona tutti</button>
+              <button type="button" class="ms-mini-action" data-action="clear">Deseleziona</button>
+            </div>
+          </div>
+          <div class="ms-options"></div>
+        </div>
+      </div>
+
+      <!-- Riepilogo selezioni attive rimovibili con un tocco -->
+      <div class="active-filters-strip hidden" id="activeFiltersStrip"></div>
+
+      <div class="toolbar-sub">
+        <span id="cardsCount">0 schede</span>
+        <div style="display: flex; gap: 6px;">
+          <button type="button" id="resetFiltersBtn" style="padding: 5px 10px; font-size: 0.78rem;">↺ Reset filtri</button>
+          <button type="button" id="toggleHideTransBtn" style="padding: 5px 10px; font-size: 0.78rem;">👁️ Nascondi traduzioni</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: CLICKABLE LIST -->
+    <section id="listView">
+      <div class="card-list" id="cardList"></div>
+    </section>
+
+    <!-- VIEW 2: FLASHCARD MODE -->
+    <section id="flashcardView" class="hidden">
+      <div class="flashcard-stage">
+        <div class="fc-top-bar">
+          <span id="fcProgress" style="font-weight: 700; font-size: 0.9rem; color: var(--text-muted);">0 / 0</span>
+          <button type="button" id="shuffleBtn" style="padding: 6px 12px; font-size: 0.82rem;">🔀 Mescola</button>
+        </div>
+
+        <div class="fc-scene" id="fcScene">
+          <div class="fc-card" id="fcCard">
+            <div class="fc-face front">
+              <span class="fc-hint">Fronte • Tocca per girare</span>
+              <div class="word-path" id="fcPathFront"></div>
+              <div class="fc-term" id="fcTerm"></div>
+              <div class="tags-wrap" id="fcTagsFront"></div>
+              <button type="button" class="play-circle" id="fcPlayFront" aria-label="Ascolta pronuncia">🔊</button>
+            </div>
+            <div class="fc-face back">
+              <span class="fc-hint">Retro • Significato</span>
+              <div class="fc-translation" id="fcTrans"></div>
+              <div class="fc-notes" id="fcNotes"></div>
+              <div class="tags-wrap" id="fcTagsBack"></div>
+              <button type="button" class="play-circle" id="fcPlayBack" aria-label="Ascolta pronuncia">🔊</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="fc-rating-box">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">Quanto hai memorizzato questa scheda?</span>
+            <span id="fcCurrentRatingLabel" class="rating-pill">0 • Non valutata</span>
+          </div>
+          <div class="rating-selector" id="fcRatingButtons">
+            <button type="button" class="rate-btn" data-rate="1"><span>1</span><span>Difficile</span></button>
+            <button type="button" class="rate-btn" data-rate="2"><span>2</span><span>Incerto</span></button>
+            <button type="button" class="rate-btn" data-rate="3"><span>3</span><span>Buono</span></button>
+            <button type="button" class="rate-btn" data-rate="4"><span>4</span><span>Perfetta</span></button>
+          </div>
+        </div>
+
+        <div class="fc-nav">
+          <button type="button" id="prevCardBtn">← Precedente</button>
+          <button type="button" id="nextCardBtn" class="btn-primary">Successiva →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: DATA & BACKUP -->
+    <section id="backupView" class="hidden">
+      <div class="backup-card">
+        <h3>Proprietà Totale & Trasferimento Dati</h3>
+        <p style="font-size: 0.9rem; color: var(--text-muted);">
+          Materie, categorie, sottocategorie, tag, livelli di memorizzazione e registrazioni audio sono salvati esclusivamente in <strong>IndexedDB</strong> su questo dispositivo.
+        </p>
+        <div style="font-size: 0.85rem; color: var(--text-muted);" id="storageStats">Calcolo spazio...</div>
+      </div>
+
+      <div class="backup-card">
+        <h4>1. Esporta Backup Completo (.json)</h4>
+        <p style="font-size: 0.86rem; color: var(--text-muted);">
+          Scarica un unico file JSON con tutte le schede, la gerarchia Materia &gt; Categoria &gt; Sottocategoria, i tag, i voti e gli audio in Base64.
+        </p>
+        <button type="button" class="btn-primary" id="exportBtn">⬇️ Esporta Backup Completo</button>
+      </div>
+
+      <div class="backup-card">
+        <h4>2. Importa Backup Completo (.json)</h4>
+        <div class="form-group">
+          <label for="importMode">Modalità di importazione</label>
+          <select id="importMode">
+            <option value="merge">Unisci ai dati esistenti (aggiorna ID uguali, mantiene il resto)</option>
+            <option value="overwrite">Sovrascrivi tutto (sostituisci l'intero database)</option>
+          </select>
+        </div>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="font-size: 0.85rem;">
+        <button type="button" id="importBtn">⬆️ Ripristina da File</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn active" data-tab="list">
+        <span style="font-size: 1.2rem;">📋</span>
+        <span>Lista</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="flashcard">
+        <span style="font-size: 1.2rem;">🗂️</span>
+        <span>Flashcard</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="backup">
+        <span style="font-size: 1.2rem;">💾</span>
+        <span>Backup</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Add / Edit Card Modal -->
+  <div class="modal-backdrop" id="cardModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="modalTitle">Nuova Scheda</h3>
+        <button type="button" class="btn-icon" id="closeModalBtn" aria-label="Chiudi">✕</button>
+      </div>
+
+      <div class="alert" id="modalAlert"></div>
+
+      <form id="cardForm" style="display: flex; flex-direction: column; gap: 11px;">
+        <input type="hidden" id="editCardId">
+
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="subjectInput">Materia *</label>
+            <input type="text" id="subjectInput" list="subjectSuggestions" placeholder="Es. English" required>
+            <datalist id="subjectSuggestions"></datalist>
+          </div>
+          <div class="form-group">
+            <label for="categoryInput">Categoria *</label>
+            <input type="text" id="categoryInput" list="categorySuggestions" placeholder="Es. Home" required>
+            <datalist id="categorySuggestions"></datalist>
+          </div>
+          <div class="form-group">
+            <label for="subcategoryInput">Sottocategoria *</label>
+            <input type="text" id="subcategoryInput" list="subcategorySuggestions" placeholder="Es. Kitchen" required>
+            <datalist id="subcategorySuggestions"></datalist>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="termInput">Parola o Frase (Card) *</label>
+          <input type="text" id="termInput" placeholder="Es. Dishwasher" required>
+        </div>
+
+        <div class="form-group">
+          <label for="transInput">Traduzione / Significato *</label>
+          <input type="text" id="transInput" placeholder="Es. Lavastoviglie" required>
+        </div>
+
+        <div class="form-group">
+          <label for="tagsInput">Tag (separati da virgola)</label>
+          <input type="text" id="tagsInput" list="tagSuggestions" placeholder="Es. elettrodomestici, b1">
+          <datalist id="tagSuggestions"></datalist>
+        </div>
+
+        <div class="form-group">
+          <label for="notesInput">Note opzionali (fonetica, contesto)</label>
+          <textarea id="notesInput" rows="2" placeholder="Es. /ˈdɪʃˌwɒʃ.ər/ — Used to wash dishes"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Livello di memorizzazione iniziale</label>
+          <div class="rating-selector" id="modalRatingButtons">
+            <button type="button" class="rate-btn" data-rate="1"><span>1</span><span>Difficile</span></button>
+            <button type="button" class="rate-btn" data-rate="2"><span>2</span><span>Incerto</span></button>
+            <button type="button" class="rate-btn" data-rate="3"><span>3</span><span>Buono</span></button>
+            <button type="button" class="rate-btn" data-rate="4"><span>4</span><span>Perfetta</span></button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Pronuncia Vocale</label>
+          <div class="recorder-box">
+            <div class="rec-status">
+              <span class="rec-dot" id="recDot"></span>
+              <span id="recStatusText">Nessun audio registrato</span>
+            </div>
+            <div class="rec-controls">
+              <button type="button" id="recordBtn" class="btn-primary">🎙️ Registra</button>
+              <button type="button" id="stopBtn" class="btn-danger hidden">⏹️ Ferma</button>
+              <button type="button" id="previewAudioBtn" class="hidden">▶️ Riascolta</button>
+              <button type="button" id="clearAudioBtn" class="btn-danger hidden">🗑️ Rimuovi</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 4px;">
+          <button type="button" id="cancelModalBtn" style="flex: 1;">Annulla</button>
+          <button type="submit" class="btn-primary" style="flex: 2;">Salva Scheda</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================
+         1. INDEXEDDB STORAGE LAYER (v1 -> v2 -> v3 MIGRATION)
+      ========================================================= */
+      const DB_NAME = 'VoxCardsDB';
+      const DB_VERSION = 3;
+      const STORE_NAME = 'cards';
+      let dbConnection = null;
+
+      function openDB() {
+        if (dbConnection) return Promise.resolve(dbConnection);
+
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+
+          req.onblocked = () => {
+            showGlobalAlert('Aggiornamento database in corso: chiudi eventuali altre schede aperte di VoxCards.');
+          };
+
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            const tx = e.target.transaction;
+            let store;
+
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              store = db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+            } else {
+              store = tx.objectStore(STORE_NAME);
+            }
+
+            if (!store.indexNames.contains('subject')) store.createIndex('subject', 'subject', { unique: false });
+            if (!store.indexNames.contains('category')) store.createIndex('category', 'category', { unique: false });
+            if (!store.indexNames.contains('subcategory')) store.createIndex('subcategory', 'subcategory', { unique: false });
+            if (!store.indexNames.contains('rating')) store.createIndex('rating', 'rating', { unique: false });
+            if (!store.indexNames.contains('createdAt')) store.createIndex('createdAt', 'createdAt', { unique: false });
+
+            if (e.oldVersion < 3) {
+              store.openCursor().onsuccess = (ev) => {
+                const cursor = ev.target.result;
+                if (cursor) {
+                  const val = cursor.value;
+                  const migrated = normalizeCard(val);
+                  cursor.update(migrated);
+                  cursor.continue();
+                }
+              };
+            }
+          };
+
+          req.onsuccess = () => {
+            dbConnection = req.result;
+            dbConnection.onversionchange = () => {
+              dbConnection.close();
+              dbConnection = null;
+            };
+            resolve(dbConnection);
+          };
+
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function getAllCards() {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).getAll();
+          req.onsuccess = () => {
+            const list = (req.result || []).map(normalizeCard);
+            list.sort((a, b) => b.createdAt - a.createdAt);
+            resolve(list);
+          };
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveCardToDB(card) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(normalizeCard(card));
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function deleteCardFromDB(id) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function clearDB() {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      function normalizeCard(raw) {
+        const cleanTags = Array.isArray(raw.tags)
+          ? [...new Set(raw.tags.map(t => String(t).trim().toLowerCase()).filter(Boolean))]
+          : parseTagsString(raw.tags || '');
+        const r = Number(raw.rating);
+        const validRating = [0, 1, 2, 3, 4].includes(r) ? r : 0;
+
+        return {
+          id: raw.id || crypto.randomUUID(),
+          subject: (raw.subject && String(raw.subject).trim()) || 'Generale',
+          category: (raw.category && String(raw.category).trim()) || (raw.deck && String(raw.deck).trim()) || 'Base',
+          subcategory: (raw.subcategory && String(raw.subcategory).trim()) || 'Generale',
+          term: String(raw.term || '').trim(),
+          translation: String(raw.translation || '').trim(),
+          notes: String(raw.notes || '').trim(),
+          tags: cleanTags,
+          rating: validRating,
+          audioBlob: raw.audioBlob || null,
+          mimeType: raw.mimeType || '',
+          createdAt: raw.createdAt || Date.now(),
+          updatedAt: raw.updatedAt || Date.now()
+        };
+      }
+
+      function parseTagsString(str) {
+        return [...new Set(
+          String(str)
+            .split(',')
+            .map(t => t.trim().toLowerCase())
+            .filter(Boolean)
+        )];
+      }
+
+      /* =========================================================
+         2. AUDIO RECORDING & CROSS-BROWSER PLAYBACK ENGINE
+      ========================================================= */
+      let mediaRecorder = null;
+      let audioChunks = [];
+      let activeStream = null;
+      let recordedBlob = null;
+      let recordedMimeType = '';
+      let currentAudioPlayer = null;
+      let playbackRate = 1.0;
+
+      function getSupportedMimeType() {
+        if (typeof MediaRecorder === 'undefined') return null;
+        const candidates = [
+          'audio/mp4',
+          'audio/mp4;codecs=mp4a.40.2',
+          'audio/webm;codecs=opus',
+          'audio/webm',
+          'audio/ogg;codecs=opus'
+        ];
+        if (typeof MediaRecorder.isTypeSupported !== 'function') return 'audio/mp4';
+        for (const type of candidates) {
+          if (MediaRecorder.isTypeSupported(type)) return type;
+        }
+        return '';
+      }
+
+      async function startRecording() {
+        hideModalAlert();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showModalAlert('Il browser non supporta la registrazione audio oppure la pagina non è servita in HTTPS.');
+          return;
+        }
+        if (typeof MediaRecorder === 'undefined') {
+          showModalAlert('API MediaRecorder non supportata su questo browser.');
+          return;
+        }
+
+        try {
+          activeStream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+          });
+          const preferredMime = getSupportedMimeType();
+          const options = preferredMime ? { mimeType: preferredMime } : {};
+          mediaRecorder = new MediaRecorder(activeStream, options);
+          audioChunks = [];
+
+          mediaRecorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) audioChunks.push(e.data);
+          };
+
+          mediaRecorder.onstop = () => {
+            const finalMime = mediaRecorder.mimeType || preferredMime || 'audio/mp4';
+            recordedMimeType = finalMime;
+            recordedBlob = new Blob(audioChunks, { type: finalMime });
+            stopMediaTracks();
+            updateRecorderUI('recorded');
+          };
+
+          mediaRecorder.onerror = (err) => {
+            stopMediaTracks();
+            showModalAlert('Errore registrazione: ' + (err.error?.message || 'sconosciuto'));
+            updateRecorderUI('idle');
+          };
+
+          mediaRecorder.start();
+          updateRecorderUI('recording');
+        } catch (err) {
+          stopMediaTracks();
+          if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+            showModalAlert('Permesso microfono negato. Abilita il microfono nelle impostazioni del browser.');
+          } else if (err.name === 'NotFoundError') {
+            showModalAlert('Nessun microfono rilevato sul dispositivo.');
+          } else {
+            showModalAlert('Impossibile avviare il microfono: ' + err.message);
+          }
+        }
+      }
+
+      function stopRecording() {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+        }
+      }
+
+      function stopMediaTracks() {
+        if (activeStream) {
+          activeStream.getTracks().forEach(t => t.stop());
+          activeStream = null;
+        }
+      }
+
+      function playBlob(blob, mimeType, triggerBtn = null) {
+        if (!blob) return;
+        if (currentAudioPlayer) {
+          currentAudioPlayer.pause();
+          currentAudioPlayer = null;
+          document.querySelectorAll('.play-circle.playing').forEach(el => el.classList.remove('playing'));
+        }
+
+        const typedBlob = blob instanceof Blob
+          ? new Blob([blob], { type: mimeType || blob.type || 'audio/mp4' })
+          : null;
+        if (!typedBlob) return;
+
+        const url = URL.createObjectURL(typedBlob);
+        const audio = new Audio();
+        audio.src = url;
+        audio.playbackRate = playbackRate;
+        audio.playsInline = true;
+        currentAudioPlayer = audio;
+
+        if (triggerBtn) triggerBtn.classList.add('playing');
+
+        const cleanup = () => {
+          URL.revokeObjectURL(url);
+          if (triggerBtn) triggerBtn.classList.remove('playing');
+          if (currentAudioPlayer === audio) currentAudioPlayer = null;
+        };
+
+        audio.onended = cleanup;
+        audio.onerror = () => {
+          cleanup();
+          showGlobalAlert('Audio non riproducibile su questo dispositivo (' + (mimeType || 'sconosciuto') + ').');
+        };
+
+        audio.play().catch(() => {
+          cleanup();
+          showGlobalAlert('Riproduzione bloccata dal browser: tocca di nuovo per ascoltare.');
+        });
+      }
+
+      /* =========================================================
+         3. CASCADING MULTI-SELECT FILTERS & RATINGS STATE
+      ========================================================= */
+      const RATING_META = {
+        0: { label: '0 • Non valutata', short: '0 • Nuova', cls: 'r-0' },
+        1: { label: '1 • Difficile', short: '1 • Difficile', cls: 'r-1' },
+        2: { label: '2 • Incerto', short: '2 • Incerto', cls: 'r-2' },
+        3: { label: '3 • Buono', short: '3 • Buono', cls: 'r-3' },
+        4: { label: '4 • Perfetta', short: '4 • Perfetta', cls: 'r-4' }
+      };
+
+      const FILTER_PLACEHOLDERS = {
+        subjects: 'Tutte le materie',
+        categories: 'Tutte le categorie',
+        subcategories: 'Tutte le sottocategorie',
+        tags: 'Tutti i tag',
+        ratings: 'Tutti i livelli'
+      };
+
+      let allCards = [];
+      let filteredCards = [];
+      let filters = {
+        query: '',
+        subjects: [],
+        categories: [],
+        subcategories: [],
+        tags: [],
+        ratings: []
+      };
+      let openPopoverKey = null;
+      let modalRating = 0;
+      let hideTranslations = false;
+      let activeTab = 'list';
+      let fcIndex = 0;
+
+      const els = {
+        searchInput: document.getElementById('searchInput'),
+        activeFiltersStrip: document.getElementById('activeFiltersStrip'),
+        resetFiltersBtn: document.getElementById('resetFiltersBtn'),
+        cardsCount: document.getElementById('cardsCount'),
+        toggleHideTransBtn: document.getElementById('toggleHideTransBtn'),
+        speedBtn: document.getElementById('speedBtn'),
+        listView: document.getElementById('listView'),
+        flashcardView: document.getElementById('flashcardView'),
+        backupView: document.getElementById('backupView'),
+        filtersSection: document.getElementById('filtersSection'),
+        cardList: document.getElementById('cardList'),
+        fcCard: document.getElementById('fcCard'),
+        fcScene: document.getElementById('fcScene'),
+        fcPathFront: document.getElementById('fcPathFront'),
+        fcTerm: document.getElementById('fcTerm'),
+        fcTagsFront: document.getElementById('fcTagsFront'),
+        fcTrans: document.getElementById('fcTrans'),
+        fcNotes: document.getElementById('fcNotes'),
+        fcTagsBack: document.getElementById('fcTagsBack'),
+        fcProgress: document.getElementById('fcProgress'),
+        fcPlayFront: document.getElementById('fcPlayFront'),
+        fcPlayBack: document.getElementById('fcPlayBack'),
+        fcCurrentRatingLabel: document.getElementById('fcCurrentRatingLabel'),
+        fcRatingButtons: document.getElementById('fcRatingButtons'),
+        modalRatingButtons: document.getElementById('modalRatingButtons'),
+        cardModal: document.getElementById('cardModal'),
+        cardForm: document.getElementById('cardForm'),
+        modalTitle: document.getElementById('modalTitle'),
+        editCardId: document.getElementById('editCardId'),
+        subjectInput: document.getElementById('subjectInput'),
+        categoryInput: document.getElementById('categoryInput'),
+        subcategoryInput: document.getElementById('subcategoryInput'),
+        termInput: document.getElementById('termInput'),
+        transInput: document.getElementById('transInput'),
+        tagsInput: document.getElementById('tagsInput'),
+        notesInput: document.getElementById('notesInput'),
+        subjectSuggestions: document.getElementById('subjectSuggestions'),
+        categorySuggestions: document.getElementById('categorySuggestions'),
+        subcategorySuggestions: document.getElementById('subcategorySuggestions'),
+        tagSuggestions: document.getElementById('tagSuggestions'),
+        recDot: document.getElementById('recDot'),
+        recStatusText: document.getElementById('recStatusText'),
+        recordBtn: document.getElementById('recordBtn'),
+        stopBtn: document.getElementById('stopBtn'),
+        previewAudioBtn: document.getElementById('previewAudioBtn'),
+        clearAudioBtn: document.getElementById('clearAudioBtn')
+      };
+
+      /* Calcola le opzioni disponibili per ogni tendina rispettando la cascata:
+         Materia -> Categoria -> Sottocategoria -> Tag.
+         Se una tendina precedente ha selezioni vuote, non restringe quel livello. */
+      function computeAvailableOptions() {
+        const hasSubjects = filters.subjects.length > 0;
+        const hasCategories = filters.categories.length > 0;
+        const hasSubcategories = filters.subcategories.length > 0;
+
+        // 1. Materie: sempre tutte le materie presenti
+        const subjectMap = new Map();
+        allCards.forEach(c => {
+          subjectMap.set(c.subject, (subjectMap.get(c.subject) || 0) + 1);
+        });
+        const subjectOptions = [...subjectMap.entries()]
+          .sort((a, b) => a[0].localeCompare(b[0]))
+          .map(([value, count]) => ({ value, label: value, count }));
+
+        // 2. Categorie: se materie selezionate -> solo quelle comprese in quelle materie; altrimenti tutte
+        const cardsForCategories = allCards.filter(c =>
+          !hasSubjects || filters.subjects.includes(c.subject)
+        );
+        const categoryMap = new Map();
+        cardsForCategories.forEach(c => {
+          categoryMap.set(c.category, (categoryMap.get(c.category) || 0) + 1);
+        });
+        const categoryOptions = [...categoryMap.entries()]
+          .sort((a, b) => a[0].localeCompare(b[0]))
+          .map(([value, count]) => ({ value, label: value, count }));
+
+        // 3. Sottocategorie: se categorie selezionate -> solo quelle comprese in quelle categorie (e materie se scelte); altrimenti tutte
+        const cardsForSubcategories = allCards.filter(c => {
+          if (hasSubjects && !filters.subjects.includes(c.subject)) return false;
+          if (hasCategories && !filters.categories.includes(c.category)) return false;
+          return true;
+        });
+        const subcategoryMap = new Map();
+        cardsForSubcategories.forEach(c => {
+          subcategoryMap.set(c.subcategory, (subcategoryMap.get(c.subcategory) || 0) + 1);
+        });
+        const subcategoryOptions = [...subcategoryMap.entries()]
+          .sort((a, b) => a[0].localeCompare(b[0]))
+          .map(([value, count]) => ({ value, label: value, count }));
+
+        // 4. Tag: se sottocategorie selezionate -> solo tag in quelle sottocategorie (e categorie/materie se scelte); altrimenti tutti
+        const cardsForTags = allCards.filter(c => {
+          if (hasSubjects && !filters.subjects.includes(c.subject)) return false;
+          if (hasCategories && !filters.categories.includes(c.category)) return false;
+          if (hasSubcategories && !filters.subcategories.includes(c.subcategory)) return false;
+          return true;
+        });
+        const tagMap = new Map();
+        cardsForTags.forEach(c => {
+          (c.tags || []).forEach(t => {
+            tagMap.set(t, (tagMap.get(t) || 0) + 1);
+          });
+        });
+        const tagOptions = [...tagMap.entries()]
+          .sort((a, b) => a[0].localeCompare(b[0]))
+          .map(([value, count]) => ({ value, label: `#${value}`, count }));
+
+        // 5. Livelli di memorizzazione (0..4)
+        const ratingOptions = [0, 1, 2, 3, 4].map(r => {
+          const count = allCards.filter(c => c.rating === r).length;
+          return { value: String(r), label: RATING_META[r].label, count };
+        });
+
+        return {
+          subjects: subjectOptions,
+          categories: categoryOptions,
+          subcategories: subcategoryOptions,
+          tags: tagOptions,
+          ratings: ratingOptions
+        };
+      }
+
+      /* Rimuove selezioni divenute non più valide dopo un cambio nella cascata superiore */
+      function pruneInvalidSelections(avail) {
+        const validSets = {
+          subjects: new Set(avail.subjects.map(o => o.value)),
+          categories: new Set(avail.categories.map(o => o.value)),
+          subcategories: new Set(avail.subcategories.map(o => o.value)),
+          tags: new Set(avail.tags.map(o => o.value)),
+          ratings: new Set(avail.ratings.map(o => o.value))
+        };
+
+        let changed = false;
+        ['subjects', 'categories', 'subcategories', 'tags', 'ratings'].forEach(key => {
+          const next = filters[key].filter(v => validSets[key].has(v));
+          if (next.length !== filters[key].length) {
+            filters[key] = next;
+            changed = true;
+          }
+        });
+        return changed;
+      }
+
+      function renderMultiSelectMenus() {
+        let avail = computeAvailableOptions();
+        while (pruneInvalidSelections(avail)) {
+          avail = computeAvailableOptions();
+        }
+
+        document.querySelectorAll('.ms-field').forEach(field => {
+          const key = field.dataset.filterKey;
+          const selectedArr = filters[key];
+          const options = avail[key] || [];
+          const trigger = field.querySelector('.ms-trigger');
+          const triggerText = field.querySelector('.ms-trigger-text');
+          const clearLink = field.querySelector('.ms-clear-link');
+          const popover = field.querySelector('.ms-popover');
+          const searchInput = field.querySelector('.ms-search');
+          const optionsBox = field.querySelector('.ms-options');
+
+          if (clearLink) {
+            clearLink.classList.toggle('hidden', selectedArr.length === 0);
+          }
+
+          if (selectedArr.length === 0) {
+            trigger.classList.remove('has-selection');
+            triggerText.textContent = FILTER_PLACEHOLDERS[key];
+          } else if (selectedArr.length === 1) {
+            trigger.classList.add('has-selection');
+            const found = options.find(o => o.value === selectedArr[0]);
+            triggerText.textContent = found ? found.label : selectedArr[0];
+          } else {
+            trigger.classList.add('has-selection');
+            triggerText.textContent = `${selectedArr.length} selezionati`;
+          }
+
+          popover.classList.toggle('open', openPopoverKey === key);
+          trigger.setAttribute('aria-expanded', String(openPopoverKey === key));
+
+          const localQuery = searchInput ? searchInput.value.toLowerCase().trim() : '';
+          const visibleOptions = localQuery
+            ? options.filter(o => o.label.toLowerCase().includes(localQuery))
+            : options;
+
+          optionsBox.innerHTML = '';
+          if (visibleOptions.length === 0) {
+            optionsBox.innerHTML = `<div class="ms-empty">Nessuna opzione disponibile</div>`;
+            return;
+          }
+
+          visibleOptions.forEach(opt => {
+            const isSelected = selectedArr.includes(opt.value);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ms-option' + (isSelected ? ' selected' : '');
+            btn.setAttribute('aria-pressed', String(isSelected));
+            btn.innerHTML = `
+              <span class="ms-opt-left">
+                <span class="ms-box">${isSelected ? '✓' : ''}</span>
+                <span class="ms-opt-label">${escapeHTML(opt.label)}</span>
+              </span>
+              <span class="ms-opt-count">${opt.count}</span>
+            `;
+            btn.onclick = (e) => {
+              e.stopPropagation();
+              toggleFilterValue(key, opt.value);
+            };
+            optionsBox.appendChild(btn);
+          });
+        });
+
+        renderActiveFiltersStrip();
+      }
+
+      function toggleFilterValue(key, value) {
+        const arr = filters[key];
+        const idx = arr.indexOf(value);
+        if (idx === -1) {
+          arr.push(value);
+        } else {
+          arr.splice(idx, 1);
+        }
+        renderMultiSelectMenus();
+        applyFilters();
+      }
+
+      function renderActiveFiltersStrip() {
+        const pills = [];
+        filters.subjects.forEach(v => pills.push({ key: 'subjects', val: v, text: `Materia: ${v}` }));
+        filters.categories.forEach(v => pills.push({ key: 'categories', val: v, text: `Categoria: ${v}` }));
+        filters.subcategories.forEach(v => pills.push({ key: 'subcategories', val: v, text: `Sottocat.: ${v}` }));
+        filters.tags.forEach(v => pills.push({ key: 'tags', val: v, text: `Tag: #${v}` }));
+        filters.ratings.forEach(v => {
+          const meta = RATING_META[Number(v)] || { label: v };
+          pills.push({ key: 'ratings', val: v, text: `Livello: ${meta.label}` });
+        });
+
+        if (pills.length === 0) {
+          els.activeFiltersStrip.classList.add('hidden');
+          els.activeFiltersStrip.innerHTML = '';
+          return;
+        }
+
+        els.activeFiltersStrip.classList.remove('hidden');
+        els.activeFiltersStrip.innerHTML = '';
+        pills.forEach(p => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'active-chip';
+          chip.title = 'Rimuovi filtro';
+          chip.innerHTML = `<span>${escapeHTML(p.text)}</span><span>✕</span>`;
+          chip.onclick = () => toggleFilterValue(p.key, p.val);
+          els.activeFiltersStrip.appendChild(chip);
+        });
+      }
+
+      async function refreshData() {
+        allCards = await getAllCards();
+        populateModalDatalists();
+        renderMultiSelectMenus();
+        applyFilters();
+        updateStorageStats();
+      }
+
+      function populateModalDatalists() {
+        const subjects = [...new Set(allCards.map(c => c.subject))].sort();
+        const categories = [...new Set(allCards.map(c => c.category))].sort();
+        const subcategories = [...new Set(allCards.map(c => c.subcategory))].sort();
+        const tags = [...new Set(allCards.flatMap(c => c.tags || []))].sort();
+
+        els.subjectSuggestions.innerHTML = subjects.map(s => `<option value="${escapeAttr(s)}">`).join('');
+        els.categorySuggestions.innerHTML = categories.map(cat => `<option value="${escapeAttr(cat)}">`).join('');
+        els.subcategorySuggestions.innerHTML = subcategories.map(sub => `<option value="${escapeAttr(sub)}">`).join('');
+        els.tagSuggestions.innerHTML = tags.map(t => `<option value="${escapeAttr(t)}">`).join('');
+      }
+
+      function applyFilters() {
+        const q = filters.query.toLowerCase().trim();
+
+        filteredCards = allCards.filter(card => {
+          if (filters.subjects.length > 0 && !filters.subjects.includes(card.subject)) return false;
+          if (filters.categories.length > 0 && !filters.categories.includes(card.category)) return false;
+          if (filters.subcategories.length > 0 && !filters.subcategories.includes(card.subcategory)) return false;
+          if (filters.tags.length > 0 && !(card.tags || []).some(t => filters.tags.includes(t))) return false;
+          if (filters.ratings.length > 0 && !filters.ratings.includes(String(card.rating))) return false;
+
+          if (q) {
+            const inTerm = card.term.toLowerCase().includes(q);
+            const inTrans = card.translation.toLowerCase().includes(q);
+            const inNotes = (card.notes || '').toLowerCase().includes(q);
+            const inSubject = card.subject.toLowerCase().includes(q);
+            const inCategory = card.category.toLowerCase().includes(q);
+            const inSubcategory = card.subcategory.toLowerCase().includes(q);
+            const inTags = (card.tags || []).some(t => t.includes(q));
+            if (!inTerm && !inTrans && !inNotes && !inSubject && !inCategory && !inSubcategory && !inTags) return false;
+          }
+
+          return true;
+        });
+
+        els.cardsCount.textContent = `${filteredCards.length} ${filteredCards.length === 1 ? 'scheda' : 'schede'}`;
+        fcIndex = 0;
+        renderListView();
+        renderFlashcardView();
+      }
+
+      async function setCardRating(cardId, newRating) {
+        const card = allCards.find(c => c.id === cardId);
+        if (!card) return;
+        const updated = { ...card, rating: Number(newRating), updatedAt: Date.now() };
+        await saveCardToDB(updated);
+        allCards = allCards.map(c => c.id === cardId ? updated : c);
+
+        const fIdx = filteredCards.findIndex(c => c.id === cardId);
+        if (fIdx !== -1) filteredCards[fIdx] = updated;
+
+        renderMultiSelectMenus();
+        if (activeTab === 'list') renderListView();
+        if (activeTab === 'flashcard') syncFlashcardRatingUI(updated);
+      }
+
+      function renderTagsHTML(tags) {
+        if (!tags || tags.length === 0) return '';
+        return `<div class="tags-wrap">${tags.map(t => `<span class="tag-badge">#${escapeHTML(t)}</span>`).join('')}</div>`;
+      }
+
+      function renderPathHTML(subject, category, subcategory) {
+        return `${escapeHTML(subject)} <span class="path-sep">&gt;</span> ${escapeHTML(category)} <span class="path-sep">&gt;</span> ${escapeHTML(subcategory)}`;
+      }
+
+      function renderListView() {
+        els.cardList.innerHTML = '';
+
+        if (filteredCards.length === 0) {
+          els.cardList.innerHTML = `
+            <div class="empty-state">
+              <p style="font-size: 1.05rem; font-weight: 700; margin-bottom: 6px;">Nessuna scheda corrisponde ai filtri</p>
+              <p style="font-size: 0.88rem;">Modifica i filtri, reimpostali oppure crea una nuova scheda con "+ Nuova".</p>
+            </div>`;
+          return;
+        }
+
+        filteredCards.forEach(card => {
+          const rMeta = RATING_META[card.rating] || RATING_META[0];
+          const item = document.createElement('div');
+          item.className = 'word-item';
+
+          const top = document.createElement('div');
+          top.className = 'word-top';
+
+          const main = document.createElement('div');
+          main.className = 'word-main';
+          main.innerHTML = `
+            <div class="word-path">${renderPathHTML(card.subject, card.category, card.subcategory)}</div>
+            <div class="word-term">${escapeHTML(card.term)}</div>
+            <div class="word-trans ${hideTranslations ? 'blurred' : ''}">${escapeHTML(card.translation)}</div>
+            ${card.notes ? `<div class="word-note">${escapeHTML(card.notes)}</div>` : ''}
+            ${renderTagsHTML(card.tags)}
+          `;
+
+          const actions = document.createElement('div');
+          actions.className = 'word-actions';
+
+          if (card.audioBlob) {
+            const playBtn = document.createElement('button');
+            playBtn.type = 'button';
+            playBtn.className = 'play-circle';
+            playBtn.innerHTML = '🔊';
+            playBtn.setAttribute('aria-label', 'Ascolta pronuncia');
+            playBtn.onclick = (e) => {
+              e.stopPropagation();
+              playBlob(card.audioBlob, card.mimeType, playBtn);
+            };
+            actions.appendChild(playBtn);
+            main.onclick = () => playBlob(card.audioBlob, card.mimeType, playBtn);
+          }
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'btn-icon';
+          editBtn.innerHTML = '✏️';
+          editBtn.setAttribute('aria-label', 'Modifica');
+          editBtn.onclick = (e) => { e.stopPropagation(); openEditModal(card); };
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-icon';
+          delBtn.innerHTML = '🗑️';
+          delBtn.setAttribute('aria-label', 'Elimina');
+          delBtn.onclick = async (e) => {
+            e.stopPropagation();
+            if (confirm(`Eliminare "${card.term}"?`)) {
+              await deleteCardFromDB(card.id);
+              await refreshData();
+            }
+          };
+
+          actions.appendChild(editBtn);
+          actions.appendChild(delBtn);
+
+          top.appendChild(main);
+          top.appendChild(actions);
+
+          const footerRate = document.createElement('div');
+          footerRate.className = 'word-footer-rate';
+
+          const badge = document.createElement('span');
+          badge.className = `rating-pill ${rMeta.cls}`;
+          badge.textContent = rMeta.label;
+
+          const miniGroup = document.createElement('div');
+          miniGroup.className = 'mini-rate-group';
+          [1, 2, 3, 4].forEach(rVal => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'mini-rate-btn' + (card.rating === rVal ? ' active' : '');
+            btn.dataset.r = String(rVal);
+            btn.textContent = RATING_META[rVal].short;
+            btn.onclick = (e) => {
+              e.stopPropagation();
+              setCardRating(card.id, card.rating === rVal ? 0 : rVal);
+            };
+            miniGroup.appendChild(btn);
+          });
+
+          footerRate.appendChild(badge);
+          footerRate.appendChild(miniGroup);
+
+          item.appendChild(top);
+          item.appendChild(footerRate);
+          els.cardList.appendChild(item);
+        });
+      }
+
+      function syncFlashcardRatingUI(card) {
+        const rMeta = RATING_META[card.rating] || RATING_META[0];
+        els.fcCurrentRatingLabel.className = `rating-pill ${rMeta.cls}`;
+        els.fcCurrentRatingLabel.textContent = rMeta.label;
+
+        els.fcRatingButtons.querySelectorAll('.rate-btn').forEach(btn => {
+          const rVal = Number(btn.dataset.rate);
+          btn.classList.toggle('active', card.rating === rVal);
+        });
+      }
+
+      function renderFlashcardView() {
+        els.fcCard.classList.remove('flipped');
+
+        if (filteredCards.length === 0) {
+          els.fcPathFront.innerHTML = '';
+          els.fcTerm.textContent = 'Nessuna scheda nel filtro';
+          els.fcTagsFront.innerHTML = '';
+          els.fcTrans.textContent = '-';
+          els.fcNotes.textContent = '';
+          els.fcTagsBack.innerHTML = '';
+          els.fcProgress.textContent = '0 / 0';
+          els.fcPlayFront.classList.add('hidden');
+          els.fcPlayBack.classList.add('hidden');
+          els.fcCurrentRatingLabel.className = 'rating-pill';
+          els.fcCurrentRatingLabel.textContent = '0 • Non valutata';
+          els.fcRatingButtons.querySelectorAll('.rate-btn').forEach(b => b.classList.remove('active'));
+          return;
+        }
+
+        if (fcIndex >= filteredCards.length) fcIndex = 0;
+        if (fcIndex < 0) fcIndex = filteredCards.length - 1;
+
+        const card = filteredCards[fcIndex];
+        els.fcProgress.textContent = `${fcIndex + 1} / ${filteredCards.length}`;
+        els.fcPathFront.innerHTML = renderPathHTML(card.subject, card.category, card.subcategory);
+        els.fcTerm.textContent = card.term;
+        els.fcTagsFront.innerHTML = (card.tags || []).map(t => `<span class="tag-badge">#${escapeHTML(t)}</span>`).join('');
+        els.fcTrans.textContent = card.translation;
+        els.fcNotes.textContent = card.notes || '';
+        els.fcTagsBack.innerHTML = (card.tags || []).map(t => `<span class="tag-badge">#${escapeHTML(t)}</span>`).join('');
+
+        syncFlashcardRatingUI(card);
+
+        if (card.audioBlob) {
+          els.fcPlayFront.classList.remove('hidden');
+          els.fcPlayBack.classList.remove('hidden');
+          els.fcPlayFront.onclick = (e) => {
+            e.stopPropagation();
+            playBlob(card.audioBlob, card.mimeType, els.fcPlayFront);
+          };
+          els.fcPlayBack.onclick = (e) => {
+            e.stopPropagation();
+            playBlob(card.audioBlob, card.mimeType, els.fcPlayBack);
+          };
+        } else {
+          els.fcPlayFront.classList.add('hidden');
+          els.fcPlayBack.classList.add('hidden');
+        }
+      }
+
+      /* =========================================================
+         4. MODAL & FORM LOGIC
+      ========================================================= */
+      function setModalRatingUI(val) {
+        modalRating = Number(val) || 0;
+        els.modalRatingButtons.querySelectorAll('.rate-btn').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.rate) === modalRating);
+        });
+      }
+
+      function updateRecorderUI(state) {
+        els.recDot.classList.remove('active');
+        els.recordBtn.classList.add('hidden');
+        els.stopBtn.classList.add('hidden');
+        els.previewAudioBtn.classList.add('hidden');
+        els.clearAudioBtn.classList.add('hidden');
+
+        if (state === 'idle') {
+          els.recStatusText.textContent = 'Nessun audio registrato';
+          els.recordBtn.textContent = '🎙️ Registra';
+          els.recordBtn.classList.remove('hidden');
+        } else if (state === 'recording') {
+          els.recDot.classList.add('active');
+          els.recStatusText.textContent = 'Registrazione in corso...';
+          els.stopBtn.classList.remove('hidden');
+        } else if (state === 'recorded') {
+          const kb = recordedBlob ? Math.round(recordedBlob.size / 1024) : 0;
+          els.recStatusText.textContent = `Audio pronto (${kb} KB)`;
+          els.recordBtn.textContent = '🔄 Riregistra';
+          els.recordBtn.classList.remove('hidden');
+          els.previewAudioBtn.classList.remove('hidden');
+          els.clearAudioBtn.classList.remove('hidden');
+        }
+      }
+
+      function openAddModal() {
+        hideModalAlert();
+        els.modalTitle.textContent = 'Nuova Scheda';
+        els.editCardId.value = '';
+        els.subjectInput.value = filters.subjects.length === 1 ? filters.subjects[0] : '';
+        els.categoryInput.value = filters.categories.length === 1 ? filters.categories[0] : '';
+        els.subcategoryInput.value = filters.subcategories.length === 1 ? filters.subcategories[0] : '';
+        els.termInput.value = '';
+        els.transInput.value = '';
+        els.tagsInput.value = filters.tags.length > 0 ? filters.tags.join(', ') : '';
+        els.notesInput.value = '';
+        setModalRatingUI(0);
+        recordedBlob = null;
+        recordedMimeType = '';
+        updateRecorderUI('idle');
+        els.cardModal.classList.add('open');
+        els.subjectInput.focus();
+      }
+
+      function openEditModal(card) {
+        hideModalAlert();
+        els.modalTitle.textContent = 'Modifica Scheda';
+        els.editCardId.value = card.id;
+        els.subjectInput.value = card.subject;
+        els.categoryInput.value = card.category;
+        els.subcategoryInput.value = card.subcategory;
+        els.termInput.value = card.term;
+        els.transInput.value = card.translation;
+        els.tagsInput.value = (card.tags || []).join(', ');
+        els.notesInput.value = card.notes || '';
+        setModalRatingUI(card.rating || 0);
+        recordedBlob = card.audioBlob || null;
+        recordedMimeType = card.mimeType || '';
+        updateRecorderUI(recordedBlob ? 'recorded' : 'idle');
+        els.cardModal.classList.add('open');
+      }
+
+      function closeModal() {
+        stopRecording();
+        stopMediaTracks();
+        els.cardModal.classList.remove('open');
+      }
+
+      els.modalRatingButtons.querySelectorAll('.rate-btn').forEach(btn => {
+        btn.onclick = () => {
+          const r = Number(btn.dataset.rate);
+          setModalRatingUI(modalRating === r ? 0 : r);
+        };
+      });
+
+      els.cardForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const id = els.editCardId.value || crypto.randomUUID();
+        const existing = allCards.find(c => c.id === id);
+
+        const card = normalizeCard({
+          id,
+          subject: els.subjectInput.value.trim() || 'Generale',
+          category: els.categoryInput.value.trim() || 'Base',
+          subcategory: els.subcategoryInput.value.trim() || 'Generale',
+          term: els.termInput.value.trim(),
+          translation: els.transInput.value.trim(),
+          tags: parseTagsString(els.tagsInput.value),
+          notes: els.notesInput.value.trim(),
+          rating: modalRating,
+          audioBlob: recordedBlob || null,
+          mimeType: recordedBlob ? recordedMimeType : '',
+          createdAt: existing ? existing.createdAt : Date.now(),
+          updatedAt: Date.now()
+        });
+
+        await saveCardToDB(card);
+        closeModal();
+        await refreshData();
+      };
+
+      /* =========================================================
+         5. BACKUP EXPORT & IMPORT (JSON v3 + BASE64)
+      ========================================================= */
+      function blobToBase64(blob) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result.split(',')[1]);
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+      }
+
+      function base64ToBlob(base64, mimeType) {
+        const byteChars = atob(base64);
+        const byteNumbers = new Array(byteChars.length);
+        for (let i = 0; i < byteChars.length; i++) {
+          byteNumbers[i] = byteChars.charCodeAt(i);
+        }
+        return new Blob([new Uint8Array(byteNumbers)], { type: mimeType || 'audio/mp4' });
+      }
+
+      document.getElementById('exportBtn').onclick = async () => {
+        try {
+          const cards = await getAllCards();
+          const serialized = [];
+
+          for (const c of cards) {
+            const audioBase64 = c.audioBlob ? await blobToBase64(c.audioBlob) : null;
+            serialized.push({
+              id: c.id,
+              subject: c.subject,
+              category: c.category,
+              subcategory: c.subcategory,
+              term: c.term,
+              translation: c.translation,
+              tags: c.tags || [],
+              notes: c.notes || '',
+              rating: c.rating || 0,
+              mimeType: c.mimeType || '',
+              audioBase64,
+              createdAt: c.createdAt,
+              updatedAt: c.updatedAt || c.createdAt
+            });
+          }
+
+          const payload = {
+            app: 'VoxCards',
+            version: 3,
+            exportedAt: new Date().toISOString(),
+            count: serialized.length,
+            cards: serialized
+          };
+
+          const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `voxcards-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        } catch (err) {
+          showGlobalAlert('Errore durante l\'esportazione: ' + err.message);
+        }
+      };
+
+      document.getElementById('importBtn').onclick = async () => {
+        const fileInput = document.getElementById('importFileInput');
+        const mode = document.getElementById('importMode').value;
+        const file = fileInput.files[0];
+
+        if (!file) {
+          showGlobalAlert('Seleziona prima un file di backup .json.');
+          return;
+        }
+
+        try {
+          const parsed = JSON.parse(await file.text());
+          if (!parsed || !Array.isArray(parsed.cards)) {
+            throw new Error('Struttura del file JSON non valida.');
+          }
+
+          if (mode === 'overwrite') {
+            if (!confirm('Sovrascrivere tutti i dati attuali con quelli del backup?')) return;
+            await clearDB();
+          }
+
+          for (const item of parsed.cards) {
+            const audioBlob = item.audioBase64 ? base64ToBlob(item.audioBase64, item.mimeType) : null;
+            await saveCardToDB(normalizeCard({ ...item, audioBlob }));
+          }
+
+          fileInput.value = '';
+          await refreshData();
+          alert(`Importazione completata: ${parsed.cards.length} schede ripristinate.`);
+          switchTab('list');
+        } catch (err) {
+          showGlobalAlert('Errore durante l\'importazione: ' + err.message);
+        }
+      };
+
+      async function updateStorageStats() {
+        const totalCards = allCards.length;
+        const totalAudio = allCards.filter(c => c.audioBlob).length;
+        const subjectsCount = new Set(allCards.map(c => c.subject)).size;
+        let bytes = 0;
+        allCards.forEach(c => { if (c.audioBlob) bytes += c.audioBlob.size; });
+        const mb = (bytes / (1024 * 1024)).toFixed(2);
+        document.getElementById('storageStats').textContent =
+          `Database locale: ${totalCards} schede, ${subjectsCount} materie, ${totalAudio} audio (${mb} MB).`;
+      }
+
+      /* =========================================================
+         6. EVENT LISTENERS & NAVIGATION
+      ========================================================= */
+      document.querySelectorAll('.ms-field').forEach(field => {
+        const key = field.dataset.filterKey;
+        const trigger = field.querySelector('.ms-trigger');
+        const clearLink = field.querySelector('.ms-clear-link');
+        const searchInput = field.querySelector('.ms-search');
+        const selectVisibleBtn = field.querySelector('[data-action="select-visible"]');
+        const clearBtn = field.querySelector('[data-action="clear"]');
+
+        trigger.onclick = (e) => {
+          e.stopPropagation();
+          openPopoverKey = openPopoverKey === key ? null : key;
+          renderMultiSelectMenus();
+          if (openPopoverKey === key && searchInput) {
+            setTimeout(() => searchInput.focus(), 10);
+          }
+        };
+
+        if (clearLink) {
+          clearLink.onclick = (e) => {
+            e.stopPropagation();
+            filters[key] = [];
+            renderMultiSelectMenus();
+            applyFilters();
+          };
+        }
+
+        if (searchInput) {
+          searchInput.onclick = (e) => e.stopPropagation();
+          searchInput.oninput = () => renderMultiSelectMenus();
+        }
+
+        if (selectVisibleBtn) {
+          selectVisibleBtn.onclick = (e) => {
+            e.stopPropagation();
+            const avail = computeAvailableOptions();
+            const q = searchInput ? searchInput.value.toLowerCase().trim() : '';
+            const visibleVals = (avail[key] || [])
+              .filter(o => !q || o.label.toLowerCase().includes(q))
+              .map(o => o.value);
+            filters[key] = [...new Set([...filters[key], ...visibleVals])];
+            renderMultiSelectMenus();
+            applyFilters();
+          };
+        }
+
+        if (clearBtn) {
+          clearBtn.onclick = (e) => {
+            e.stopPropagation();
+            filters[key] = [];
+            renderMultiSelectMenus();
+            applyFilters();
+          };
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (openPopoverKey && !e.target.closest('.ms-field')) {
+          openPopoverKey = null;
+          renderMultiSelectMenus();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && openPopoverKey) {
+          openPopoverKey = null;
+          renderMultiSelectMenus();
+        }
+      });
+
+      function switchTab(tab) {
+        activeTab = tab;
+        openPopoverKey = null;
+        renderMultiSelectMenus();
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tab);
+        });
+
+        els.listView.classList.toggle('hidden', tab !== 'list');
+        els.flashcardView.classList.toggle('hidden', tab !== 'flashcard');
+        els.backupView.classList.toggle('hidden', tab !== 'backup');
+        els.filtersSection.classList.toggle('hidden', tab === 'backup');
+
+        if (tab === 'flashcard') renderFlashcardView();
+        if (tab === 'backup') updateStorageStats();
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.onclick = () => switchTab(btn.dataset.tab);
+      });
+
+      document.getElementById('openAddBtn').onclick = openAddModal;
+      document.getElementById('closeModalBtn').onclick = closeModal;
+      document.getElementById('cancelModalBtn').onclick = closeModal;
+
+      els.recordBtn.onclick = startRecording;
+      els.stopBtn.onclick = stopRecording;
+      els.previewAudioBtn.onclick = () => playBlob(recordedBlob, recordedMimeType, els.previewAudioBtn);
+      els.clearAudioBtn.onclick = () => {
+        recordedBlob = null;
+        recordedMimeType = '';
+        updateRecorderUI('idle');
+      };
+
+      els.searchInput.oninput = (e) => {
+        filters.query = e.target.value;
+        applyFilters();
+      };
+
+      els.resetFiltersBtn.onclick = () => {
+        filters = { query: '', subjects: [], categories: [], subcategories: [], tags: [], ratings: [] };
+        els.searchInput.value = '';
+        document.querySelectorAll('.ms-search').forEach(inp => { inp.value = ''; });
+        renderMultiSelectMenus();
+        applyFilters();
+      };
+
+      els.toggleHideTransBtn.onclick = () => {
+        hideTranslations = !hideTranslations;
+        els.toggleHideTransBtn.textContent = hideTranslations ? '👁️ Mostra traduzioni' : '👁️ Nascondi traduzioni';
+        renderListView();
+      };
+
+      els.speedBtn.onclick = () => {
+        playbackRate = playbackRate === 1.0 ? 0.75 : 1.0;
+        els.speedBtn.textContent = playbackRate.toFixed(playbackRate === 1.0 ? 1 : 2) + 'x';
+        els.speedBtn.classList.toggle('active', playbackRate !== 1.0);
+      };
+
+      els.fcScene.onclick = () => {
+        if (filteredCards.length > 0) els.fcCard.classList.toggle('flipped');
+      };
+
+      els.fcRatingButtons.querySelectorAll('.rate-btn').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const card = filteredCards[fcIndex];
+          if (!card) return;
+          const r = Number(btn.dataset.rate);
+          setCardRating(card.id, card.rating === r ? 0 : r);
+        };
+      });
+
+      document.getElementById('prevCardBtn').onclick = () => {
+        fcIndex--;
+        renderFlashcardView();
+      };
+
+      document.getElementById('nextCardBtn').onclick = () => {
+        fcIndex++;
+        renderFlashcardView();
+      };
+
+      document.getElementById('shuffleBtn').onclick = () => {
+        for (let i = filteredCards.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [filteredCards[i], filteredCards[j]] = [filteredCards[j], filteredCards[i]];
+        }
+        fcIndex = 0;
+        renderFlashcardView();
+      };
+
+      function showGlobalAlert(msg) {
+        const el = document.getElementById('globalAlert');
+        el.textContent = msg;
+        el.classList.add('show');
+        setTimeout(() => el.classList.remove('show'), 6000);
+      }
+
+      function showModalAlert(msg) {
+        const el = document.getElementById('modalAlert');
+        el.textContent = msg;
+        el.classList.add('show');
+      }
+
+      function hideModalAlert() {
+        document.getElementById('modalAlert').classList.remove('show');
+      }
+
+      function escapeHTML(str) {
+        const div = document.createElement('div');
+        div.textContent = String(str ?? '');
+        return div.innerHTML;
+      }
+
+      function escapeAttr(str) {
+        return String(str ?? '').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      /* =========================================================
+         7. PWA INIT, PERSISTENT STORAGE & SERVICE WORKER
+      ========================================================= */
+      function updateOnlineStatus() {
+        const badge = document.getElementById('netStatus');
+        badge.textContent = navigator.onLine ? 'Online • Offline Ready' : 'Modalità Offline';
+      }
+
+      window.addEventListener('online', updateOnlineStatus);
+      window.addEventListener('offline', updateOnlineStatus);
+
+      async function initApp() {
+        updateOnlineStatus();
+        if (navigator.storage && navigator.storage.persist) {
+          await navigator.storage.persist().catch(() => {});
+        }
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+        }
+        await refreshData();
+      }
+
+      initApp();
+    })();
+  </script>
+</body>
+</html>
